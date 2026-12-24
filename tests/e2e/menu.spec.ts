@@ -12,6 +12,7 @@ import {
   openMenu,
   openMissingPage,
   openPage,
+  tabKey,
   tabTo,
 } from "./helpers";
 
@@ -171,7 +172,7 @@ test.describe("small screens", { tag: PHONE_TAG }, () => {
     await expect(mainNav(page)).toBeVisible();
 
     for (let presses = 0; presses < FOCUS_TRAP_PRESSES; presses++) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tabKey(page));
       const isInsideMenu = await page.evaluate(() => {
         const focused = document.activeElement;
         if (!focused) return false;
