@@ -1,5 +1,5 @@
 # Feature: Foundation
-Status: draft
+Status: approved
 
 ## Goal and pages affected
 A shared layout, menu, page themes, tests and automatic checks that every
@@ -36,5 +36,5 @@ None. Unknown addresses show a friendly 404 page.
 - [ ] AC6: GitHub Actions runs lint, typecheck, tests and build on each pull request
 - [ ] AC7: a failing test makes the pull request check fail (prove it once)
 
-## Open questions
-- Which fonts? The mock-ups use a serif, a thin sans and a bold sans. Limit it to three.
+## Decisions
+- Fonts: Outfit (Home), Lora (Content and About), Inter (Contact and everything else)

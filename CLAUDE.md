@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Personal website
 Dynamic portfolio site for William Brown: projects, reviews, custom CVs and an AI chat.
 
