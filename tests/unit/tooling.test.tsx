@@ -6,5 +6,5 @@ import { expect, test } from "vitest";
 test("renders a React component in jsdom", () => {
   render(<h1>Tooling works</h1>);
 
-  expect(screen.getByRole("heading", { level: 1, name: "Tooling works" })).toBeDefined();
+  expect(screen.getByRole("heading", { level: 1, name: "Tooling works" })).toBeNull(); // AC7: deliberate break, reverted next commit
 });
