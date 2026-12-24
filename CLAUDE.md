@@ -1,9 +1,11 @@
+@AGENTS.md
+
 # Personal website
 Dynamic portfolio site for William Brown: projects, reviews, custom CVs and an AI chat.
 
 ## Stack
-- Installed: Next.js App Router, TypeScript, Tailwind
-- Planned: Vitest and Playwright (spec 01), Postgres, Drizzle and Zod (spec 02),
+- Installed: Next.js App Router, TypeScript, Tailwind, Vitest, Playwright
+- Planned: Postgres, Drizzle and Zod (spec 02),
   Better Auth (spec 06), Claude API (spec 08)
 - Hosting: Vercel
 
@@ -14,6 +16,9 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 - Lint: npm run lint
 - Typecheck: npx tsc --noEmit
 - Build: npm run build
+- Unit tests: npm test
+- Unit tests, watch mode: npm run test:watch
+- E2E tests (builds first): npm run test:e2e
 
 ## Where things are
 - docs/site-map.md: pages, menu and build order
@@ -26,6 +31,7 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 - Read the feature's spec before writing code. Build only specs marked approved.
 - For a page, read its docs/design/ file too. Port its prototype if it has one.
 - Edit only the files the spec gives you.
+- The lead never edits src/app, src/components, src/styles or src/content. Use the frontend agent.
 - If the spec is unclear or wrong, or two documents disagree, stop and ask.
 - Ask before adding a dependency.
 - Every bug fix needs a test that failed before the fix.

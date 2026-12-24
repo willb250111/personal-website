@@ -1,5 +1,5 @@
 # Feature: Foundation
-Status: draft
+Status: approved
 
 ## Goal and pages affected
 A shared layout, menu, page themes, tests and automatic checks that every
@@ -23,9 +23,11 @@ None.
 None. Unknown addresses show a friendly 404 page.
 
 ## Files each agent owns
-- lead: package.json, config files, .github/workflows/
+- lead: package.json, config files, .github/workflows/, tests/
 - frontend: src/app/, src/components/, src/styles/
-- tester: tests/
+
+The lead writes the tests for this spec, from the acceptance criteria, before the
+frontend agent builds. A tester agent takes over tests/ from spec 02.
 
 ## Acceptance criteria
 - [ ] AC1: every page in site-map.md except /admin opens with a placeholder heading
@@ -36,5 +38,5 @@ None. Unknown addresses show a friendly 404 page.
 - [ ] AC6: GitHub Actions runs lint, typecheck, tests and build on each pull request
 - [ ] AC7: a failing test makes the pull request check fail (prove it once)
 
-## Open questions
-- Which fonts? The mock-ups use a serif, a thin sans and a bold sans. Limit it to three.
+## Decisions
+- Fonts: Outfit (Home), Lora (Content and About), Inter (Contact and everything else)
