@@ -83,11 +83,22 @@ export async function openMenu(page: Page): Promise<void> {
   await expect(mainNav(page)).toBeVisible();
 }
 
+// WebKit on macOS follows Safari's default setting, where Tab only reaches text
+// fields. Safari keyboard users press Option+Tab to reach buttons and links, so
+// we do the same there. It's a browser setting, not a fault in the site.
+// Every other browser and platform uses plain Tab.
+export function tabKey(page: Page): string {
+  const browserName = page.context().browser()?.browserType().name();
+  const isMacWebKit = process.platform === "darwin" && browserName === "webkit";
+  return isMacWebKit ? "Alt+Tab" : "Tab";
+}
+
 // Presses Tab until the target has focus, as a keyboard user would.
 export async function tabTo(page: Page, target: Locator): Promise<void> {
   await expect(target).toBeVisible();
+  const key = tabKey(page);
   for (let presses = 0; presses < MAX_TAB_PRESSES; presses++) {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(key);
     const isFocused = await target.evaluate((el) => el === document.activeElement);
     if (isFocused) return;
   }
