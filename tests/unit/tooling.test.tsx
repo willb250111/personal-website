@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-// Smoke test for step 1: proves Vitest, jsdom and React Testing Library work.
-// Replaced by the acceptance-criteria tests in step 2.
+// Smoke test: proves Vitest, jsdom and React Testing Library work.
+// Remove it once the first real unit tests exist.
 test("renders a React component in jsdom", () => {
   render(<h1>Tooling works</h1>);
 

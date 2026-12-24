@@ -31,6 +31,7 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 - Read the feature's spec before writing code. Build only specs marked approved.
 - For a page, read its docs/design/ file too. Port its prototype if it has one.
 - Edit only the files the spec gives you.
+- The lead never edits src/app, src/components, src/styles or src/content. Use the frontend agent.
 - If the spec is unclear or wrong, or two documents disagree, stop and ask.
 - Ask before adding a dependency.
 - Every bug fix needs a test that failed before the fix.

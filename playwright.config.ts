@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { PHONE_TAG } from "./tests/e2e/helpers";
+
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
 const isCI = Boolean(process.env.CI);
@@ -20,7 +22,11 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Only the 375px checks run in WebKit as well.
+    { name: "webkit", use: { ...devices["Desktop Safari"] }, grep: new RegExp(PHONE_TAG) },
+  ],
   webServer: {
     command: serverCommand,
     url: BASE_URL,
