@@ -17,6 +17,8 @@
 
   [data-theme="home"] {
     --background: #000000;
+    /* Solid fill behind the menu button and overlay. 21:1 with --ink. */
+    --menu-background: #000000;
     --ink: #ffffff;
     --muted: #bbbbbb;
     --accent: #ffffff;
@@ -26,6 +28,7 @@
 
   [data-theme="content"] {
     --background: linear-gradient(to bottom, #f1e6d0, #a9ae97);
+    --menu-background: #f1e6d0; /* 10.4:1 with --ink */
     --ink: #2f3326;
     --muted: #3a3f2f;
     /* AA for text only near the light top. Use --accent-on-deep lower down. */
@@ -38,6 +41,7 @@
   [data-theme="about"] {
     /* The top 16rem stays dark so cream text there keeps AA on any screen height. */
     --background: linear-gradient(to bottom, #8e3a22 0, #8e3a22 16rem, #f59a62 70%, #ffc48c);
+    --menu-background: #8e3a22; /* 6.8:1 with --ink */
     --ink: #fff1dc;
     --muted: #f6dfc4;
     --accent: #ffdcae;
@@ -55,6 +59,7 @@
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / var(--grid-size)
         var(--grid-size),
       #f8f7f5;
+    --menu-background: #f8f7f5; /* 18.5:1 with --ink */
     --ink: #0a0a0a;
     --muted: #555555;
     --accent: #0a0a0a;
@@ -64,6 +69,7 @@
 
   [data-theme="neutral"] {
     --background: #fafaf9;
+    --menu-background: #fafaf9; /* 16.6:1 with --ink */
     --ink: #1a1a1a;
     --muted: #555555;
     --accent: #1a1a1a;
