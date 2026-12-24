@@ -34,8 +34,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Generates Next's route types (such as LayoutProps) before tsc runs.
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Unit tests
         run: npm test
