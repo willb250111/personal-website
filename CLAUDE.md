@@ -4,8 +4,8 @@
 Dynamic portfolio site for William Brown: projects, reviews, custom CVs and an AI chat.
 
 ## Stack
-- Installed: Next.js App Router, TypeScript, Tailwind
-- Planned: Vitest and Playwright (spec 01), Postgres, Drizzle and Zod (spec 02),
+- Installed: Next.js App Router, TypeScript, Tailwind, Vitest, Playwright
+- Planned: Postgres, Drizzle and Zod (spec 02),
   Better Auth (spec 06), Claude API (spec 08)
 - Hosting: Vercel
 
@@ -16,6 +16,9 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 - Lint: npm run lint
 - Typecheck: npx tsc --noEmit
 - Build: npm run build
+- Unit tests: npm test
+- Unit tests, watch mode: npm run test:watch
+- E2E tests (builds first): npm run test:e2e
 
 ## Where things are
 - docs/site-map.md: pages, menu and build order

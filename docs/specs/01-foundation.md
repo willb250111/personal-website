@@ -23,9 +23,11 @@ None.
 None. Unknown addresses show a friendly 404 page.
 
 ## Files each agent owns
-- lead: package.json, config files, .github/workflows/
+- lead: package.json, config files, .github/workflows/, tests/
 - frontend: src/app/, src/components/, src/styles/
-- tester: tests/
+
+The lead writes the tests for this spec, from the acceptance criteria, before the
+frontend agent builds. A tester agent takes over tests/ from spec 02.
 
 ## Acceptance criteria
 - [ ] AC1: every page in site-map.md except /admin opens with a placeholder heading
