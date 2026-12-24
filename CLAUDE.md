@@ -14,7 +14,7 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 ## Commands
 - Dev: npm run dev
 - Lint: npm run lint
-- Typecheck: npx tsc --noEmit
+- Typecheck: npm run typecheck
 - Build: npm run build
 - Unit tests: npm test
 - Unit tests, watch mode: npm run test:watch
