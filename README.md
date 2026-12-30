@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Personal website
 
-## Getting Started
+The portfolio site of William Brown, a Computer Science student at the University of Exeter.
 
-First, run the development server:
+> **Status: in progress.** The foundation is built: layout, page themes, the site menu, placeholder pages and a 404 page. The full pages are being added one spec at a time.
+
+## Built with
+
+- [Next.js](https://nextjs.org) (App Router), React and TypeScript
+- Tailwind CSS
+- Vitest and Testing Library for unit tests
+- Playwright and axe for end-to-end and accessibility tests
+- GitHub Actions for CI
+
+## Running it locally
+
+You need the Node.js version in [`.nvmrc`](.nvmrc).
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run lint` | Lints the code |
+| `npm run typecheck` | Generates route types and runs the TypeScript compiler |
+| `npm test` | Runs the unit tests |
+| `npm run build` | Builds the site for production |
+| `npm run test:e2e` | Runs the end-to-end tests |
 
-## Learn More
+The end-to-end tests need browsers the first time: `npx playwright install chromium webkit`.
 
-To learn more about Next.js, take a look at the following resources:
+CI runs all of these on every pull request to `development` or `main`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How the project is organised
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`docs/site-map.md`](docs/site-map.md): the pages and the build order
+- [`docs/specs/`](docs/specs): what each feature must do
+- [`docs/design/`](docs/design): how each page looks and moves
+- [`docs/decisions.md`](docs/decisions.md): the main technical decisions
+- `src/`: the site's code
+- `tests/`: unit and end-to-end tests
