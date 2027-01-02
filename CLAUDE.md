@@ -15,7 +15,7 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 - Dev: npm run dev
 - Lint: npm run lint
 - Typecheck: npm run typecheck
-- Build: npm run build
+- Build: npm run build (needs the database: /content is prerendered from it)
 - Unit tests: npm test
 - Unit tests, watch mode: npm run test:watch
 - E2E tests (builds first): npm run test:e2e
