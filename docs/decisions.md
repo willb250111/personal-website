@@ -1,6 +1,7 @@
 # Decisions
 - Better Auth, not Auth.js: Auth.js recommends it for new projects.
-- 3D: React Three Fiber, on the Content page only, loaded after the text.
+- 3D: CSS 3D transforms for the Content carousel, no 3D library (spec 02).
+  React Three Fiber only if CSS proves impossible.
 - Animation: Motion for About, Contact and the menu. Don't add GSAP as well.
   The menu uses CSS transitions in spec 01. Motion is added with the first page that needs it.
 - Home prism: plain canvas, ported from the prototype. No library.

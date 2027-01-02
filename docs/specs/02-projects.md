@@ -1,5 +1,5 @@
 # Feature: Projects (Content page)
-Status: draft
+Status: approved
 Mock-up: docs/mockups/content.png
 Design prompt: docs/design/content.md
 
@@ -43,6 +43,14 @@ Hidden or unknown slug: 404.
 - [ ] AC7: choosing a year moves to that year's first project
 - [ ] AC8: every image has alt text
 - [ ] AC9: with reduced motion on, slides change without spinning
+
+## Decisions
+- 3D: CSS 3D transforms only, no 3D library (see docs/decisions.md).
+- Build a single-file carousel prototype first, for William to tune, then port it.
+- Database: Postgres through Drizzle, with the `postgres` driver. Zod checks project data.
+- Tests use a Postgres service container in CI and a Docker container locally,
+  filled from fictional seed projects. No real project text goes in the repo.
+- Images: plain placeholders until the tray images and project covers exist.
 
 ## Open questions
 - Is the chest X-ray project separate from the osteoarthritis X-ray project?
