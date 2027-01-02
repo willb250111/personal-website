@@ -1,0 +1,118 @@
+.page {
+  background: linear-gradient(170deg, #f1e6d0 0%, #d9d3b9 55%, #a9ae97 100%);
+}
+
+/* The top padding keeps the card below the fixed Menu button on small screens. */
+.main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 5rem 1rem 3rem;
+}
+
+.card {
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: #efe7d6;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+
+.back,
+.github {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.header {
+  margin: 1.5rem 0;
+}
+
+.header h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.1;
+}
+
+.year {
+  margin-top: 0.4rem;
+  color: var(--accent);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.chips li {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: #ddd6c3;
+  font-size: 0.85rem;
+}
+
+.github {
+  margin-top: 1rem;
+}
+
+.section {
+  margin-top: 2rem;
+}
+
+.section h2 {
+  color: var(--accent);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.section p {
+  margin-top: 0.6rem;
+  line-height: 1.6;
+}
+
+.media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 0.9rem;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #ddd6c3;
+}
+
+.frame img {
+  object-fit: contain;
+}
+
+.video {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.caption {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.card a:focus-visible,
+.video:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: 1rem;
+  }
+
+  .card {
+    padding: 2.5rem;
+  }
+}

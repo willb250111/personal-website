@@ -1,23 +1,26 @@
 import "server-only";
 
 import { and, asc, eq } from "drizzle-orm";
-import { z } from "zod";
 
 import { db } from "@/db";
 import { projects } from "@/db/schema";
 
-import { validDetail, validSummaries, type ProjectDetail, type ProjectSummary } from "./dto";
-
-const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const SLUG_MAX_LENGTH = 100;
-
-const slugSchema = z.string().max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN);
+import {
+  slugSchema,
+  validDetail,
+  validSummaries,
+  type ProjectDetail,
+  type ProjectSummary,
+} from "./dto";
 
 const isPublished = eq(projects.status, "published");
 
-// Logs the message only, which names the slug and fields but no row contents.
-function logInvalidProject(error: Error): void {
-  console.error("[projects] skipped invalid project:", error.message);
+function logRepair(message: string): void {
+  console.warn("[projects] repaired project: " + message);
+}
+
+function logLeftOut(message: string): void {
+  console.error("[projects] left out project: " + message);
 }
 
 export async function listPublishedProjects(): Promise<ProjectSummary[]> {
@@ -27,10 +30,10 @@ export async function listPublishedProjects(): Promise<ProjectSummary[]> {
     .where(isPublished)
     .orderBy(asc(projects.sortOrder), asc(projects.id));
 
-  return validSummaries(rows, logInvalidProject);
+  return validSummaries(rows, logRepair, logLeftOut);
 }
 
-/** Returns null for an invalid, unknown or hidden slug, or a project that fails validation. */
+/** Returns null for an invalid, unknown or hidden slug, or a project that cannot be repaired. */
 export async function getPublishedProject(slug: string): Promise<ProjectDetail | null> {
   const parsedSlug = slugSchema.safeParse(slug);
   if (!parsedSlug.success) {
@@ -43,5 +46,5 @@ export async function getPublishedProject(slug: string): Promise<ProjectDetail |
     .where(and(eq(projects.slug, parsedSlug.data), isPublished))
     .limit(1);
 
-  return row ? validDetail(row, logInvalidProject) : null;
+  return row ? validDetail(row, logRepair, logLeftOut) : null;
 }
