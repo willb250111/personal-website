@@ -1,5 +1,5 @@
 # Feature: Projects (Content page)
-Status: approved
+Status: done
 Mock-up: docs/mockups/content.png
 Design prompt: docs/design/content.md
 
@@ -34,15 +34,15 @@ Hidden or unknown slug: 404.
 - tester: tests/projects/
 
 ## Acceptance criteria
-- [ ] AC1: every published project appears in the carousel, in sortOrder
-- [ ] AC2: the counter shows the real total, e.g. "01 / 15"
-- [ ] AC3: arrows, swipe, keyboard and click each select the right project
-- [ ] AC4: the project page shows problem, solution, media, tech and lessons
-- [ ] AC5: a hidden project is a 404 and is absent from the carousel and page source
-- [ ] AC6: no GitHub link shows when githubUrl is empty
-- [ ] AC7: choosing a year moves to that year's first project
-- [ ] AC8: every image has alt text
-- [ ] AC9: with reduced motion on, slides change without spinning
+- [x] AC1: every published project appears in the carousel, in sortOrder
+- [x] AC2: the counter shows the real total, e.g. "01 / 15"
+- [x] AC3: arrows, swipe, keyboard and click each select the right project
+- [x] AC4: the project page shows problem, solution, media, tech and lessons
+- [x] AC5: a hidden project is a 404 and is absent from the carousel and page source
+- [x] AC6: no GitHub link shows when githubUrl is empty
+- [x] AC7: choosing a year moves to that year's first project
+- [x] AC8: every image has alt text
+- [x] AC9: with reduced motion on, slides change without spinning
 
 ## Decisions
 - 3D: CSS 3D transforms only, no 3D library (see docs/decisions.md).
