@@ -44,7 +44,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Its own limit, so a stuck download fails in minutes, not at the job limit.
       - name: Install Playwright browsers
+        timeout-minutes: 5
         run: npx playwright install --with-deps chromium webkit
 
       # CI is set by GitHub Actions, so Playwright starts the built site
