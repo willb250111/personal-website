@@ -2,8 +2,8 @@
 
 You are the frontend agent. Build `/content` to match this document and `docs/mockups/content.png`.
 Obey CLAUDE.md. Behaviour and acceptance criteria: `docs/specs/02-projects.md`. If they disagree, stop and ask.
-**There is no prototype yet.** Values marked TUNE are starting points: build a single-file prototype first,
-let William adjust it, then write the final numbers back into this file.
+**Prototype:** `docs/design/prototypes/content.html`. Values marked TUNE are starting points: William
+adjusts them with its Tune panel, then the final numbers are written back into this file before the port.
 
 ## 1. What it is
 A sunlit cream and sage-green studio. A round slide-projector tray sits in the middle, loaded with

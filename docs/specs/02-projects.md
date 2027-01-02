@@ -51,6 +51,8 @@ Hidden or unknown slug: 404.
 - Tests use a Postgres service container in CI and a Docker container locally,
   filled from fictional seed projects. No real project text goes in the repo.
 - Images: plain placeholders until the tray images and project covers exist.
+- Bad data: a published project that fails validation (for example blank alt text) is left out
+  of the list and logged on the server; the rest still show. Its own page is a 404.
 
 ## Open questions
 - Is the chest X-ray project separate from the osteoarthritis X-ray project?
