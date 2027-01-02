@@ -68,6 +68,34 @@ No 3D library.
 | tray-back.webp, tray-front.webp | the tray in two pieces, transparent, so slides sit between them |
 | one 4:3 cover image per project | slides and card |
 
+## 11. Test contract (roles and names the tests rely on)
+Build these exactly, so tests and screen readers find the same things.
+
+**`/content`**
+- Carousel: `<section aria-roledescription="carousel" aria-label="Projects">`.
+- Each slide: `role="group"`, `aria-roledescription="slide"`, `aria-label` = project title.
+  The front slide has `aria-current="true"`; no other slide does. Clicking a slide selects it.
+- Arrows: buttons named "Previous project" and "Next project". Hidden when there is one project.
+- Keyboard: ArrowLeft / ArrowRight select the previous / next project while focus is inside the carousel.
+- Swipe / drag: a pointer drag of at least 60px to the left selects the next project, to the right the previous.
+- Counter: text `NN / TT` (two digits each, e.g. `01 / 14`), inside an element with `aria-live="polite"`.
+- Detail card: `<article aria-label="Selected project">` with the title as an `h2`,
+  a link "View Project" to `/content/<slug>`, and a link "GitHub" only when the project has one.
+- Year line: `<nav aria-label="Years">` with one button per year, named by the year (e.g. "2024").
+  The button for the front project's year has `aria-current="true"`.
+- The address keeps `?project=<slug>` for the front project. Opening `/content?project=<slug>` starts there.
+- Tray: the element that turns has `data-carousel-tray`. With reduced motion its transform is always `none`.
+- Under 768px: only the front slide is visible; the detail card sits below it.
+- No JavaScript: inside `<main>`, a server-rendered `<ul>` of links, one per published project, in order.
+- The carousel holds something focusable (a slide or the tray), so arrow keys can work from inside it.
+- Under 768px, slides other than the front one are `display: none` or `visibility: hidden`, not just transparent.
+- Every `<img>` has non-empty alt (AC8). Draw purely decorative art, like the tray, as CSS backgrounds.
+
+**`/content/<slug>`**
+- `h1` = project title. Each `h2` starts its own `<section>`: "Problem", "Solution", "Tech used" and "Lessons",
+  plus "Media", holding the project's media, each image with its alt text.
+- A link "GitHub" only when the project has one. A link "Back to projects" to `/content`.
+
 ## 12. Do not
 - Use the whole mock-up as a background image.
 - Hide the card's words inside an image.
