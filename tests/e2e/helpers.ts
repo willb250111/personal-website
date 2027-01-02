@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+import { seedProjects } from "../../src/db/seed-data.ts";
+
 // Spec 01 acceptance criteria use these three widths.
 export const VIEWPORTS = {
   phone: { width: 375, height: 812 },
@@ -20,7 +22,13 @@ export const MENU_LINKS = [
   { name: "Contact", href: "/contact" },
 ] as const;
 
-export const SAMPLE_PROJECT_PATH = "/content/sample-project";
+// Spec 02 replaced the placeholder project with the database. Use the first
+// published seed project, so these spec 01 checks still cover a project page.
+const firstPublishedSeed = seedProjects
+  .filter((project) => project.status === "published")
+  .toSorted((a, b) => a.sortOrder - b.sortOrder)[0];
+if (!firstPublishedSeed) throw new Error("The seed data has no published project.");
+export const SAMPLE_PROJECT_PATH = `/content/${firstPublishedSeed.slug}`;
 
 type SitePage = {
   path: string;
@@ -44,6 +52,8 @@ export const SITE_PAGES: readonly SitePage[] = [
 export const NOT_FOUND_PATHS = [
   "/this-page-does-not-exist",
   "/content/not-a-real-project",
+  // The spec 01 placeholder project, gone since spec 02.
+  "/content/sample-project",
 ] as const;
 
 export const HOME_PATH = "/";
