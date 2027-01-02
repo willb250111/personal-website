@@ -12,8 +12,13 @@ const serverCommand = isCI
   ? `npm run start -- --port ${PORT}`
   : `npm run build && npm run start -- --port ${PORT}`;
 
+// The local Docker database (docker-compose.yml). CI sets its own DATABASE_URL.
+const LOCAL_DATABASE_URL = "postgres://postgres:postgres@localhost:5433/personal_website";
+
 export default defineConfig({
-  testDir: "tests/e2e",
+  testDir: "tests",
+  // Only browser specs. Vitest owns the *.test.ts files.
+  testMatch: ["e2e/**/*.spec.ts", "projects/e2e/**/*.spec.ts"],
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
@@ -32,5 +37,6 @@ export default defineConfig({
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 180_000,
+    env: { DATABASE_URL: process.env.DATABASE_URL ?? LOCAL_DATABASE_URL },
   },
 });

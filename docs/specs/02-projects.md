@@ -1,5 +1,5 @@
 # Feature: Projects (Content page)
-Status: draft
+Status: done
 Mock-up: docs/mockups/content.png
 Design prompt: docs/design/content.md
 
@@ -34,15 +34,35 @@ Hidden or unknown slug: 404.
 - tester: tests/projects/
 
 ## Acceptance criteria
-- [ ] AC1: every published project appears in the carousel, in sortOrder
-- [ ] AC2: the counter shows the real total, e.g. "01 / 15"
-- [ ] AC3: arrows, swipe, keyboard and click each select the right project
-- [ ] AC4: the project page shows problem, solution, media, tech and lessons
-- [ ] AC5: a hidden project is a 404 and is absent from the carousel and page source
-- [ ] AC6: no GitHub link shows when githubUrl is empty
-- [ ] AC7: choosing a year moves to that year's first project
-- [ ] AC8: every image has alt text
-- [ ] AC9: with reduced motion on, slides change without spinning
+- [x] AC1: every published project appears in the carousel, in sortOrder
+- [x] AC2: the counter shows the real total, e.g. "01 / 15"
+- [x] AC3: arrows, swipe, keyboard and click each select the right project
+- [x] AC4: the project page shows problem, solution, media, tech and lessons
+- [x] AC5: a hidden project is a 404 and is absent from the carousel and page source
+- [x] AC6: no GitHub link shows when githubUrl is empty
+- [x] AC7: choosing a year moves to that year's first project
+- [x] AC8: every image has alt text
+- [x] AC9: with reduced motion on, slides change without spinning
+
+## Decisions
+- 3D: CSS 3D transforms only, no 3D library (see docs/decisions.md).
+- Build a single-file carousel prototype first, for William to tune, then port it.
+- Database: Postgres through Drizzle, with the `postgres` driver. Zod checks project data.
+- Tests use a Postgres service container in CI and a Docker container locally,
+  filled from fictional seed projects. No real project text goes in the repo.
+- Images: plain placeholders until the tray images and project covers exist.
+- Bad data (changed 2 January 2027 at William's request): a published project with faulty data
+  still shows, in the carousel and on its own page, with whatever is usable. Faulty parts are
+  repaired or dropped, never shown broken, and each repair is logged on the server:
+  - blank title: made from the slug ("paper-boat-router" becomes "Paper Boat Router")
+  - blank summary, problem, solution or lessons: "Details coming soon."
+  - blank tags or tech entries: dropped
+  - cover image without alt text: the plain placeholder cover is shown instead
+  - media without a source or alt text: dropped
+  - an image path that isn't a site path starting with "/" (cover or media): treated as missing
+  - GitHub link that isn't https: no GitHub link
+  Nothing is made up about what a project does. Only a project whose slug can't be used in an
+  address is left out.
 
 ## Open questions
 - Is the chest X-ray project separate from the osteoarthritis X-ray project?
