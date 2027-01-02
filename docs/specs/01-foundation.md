@@ -1,5 +1,5 @@
 # Feature: Foundation
-Status: approved
+Status: done
 
 ## Goal and pages affected
 A shared layout, menu, page themes, tests and automatic checks that every
@@ -30,13 +30,13 @@ The lead writes the tests for this spec, from the acceptance criteria, before th
 frontend agent builds. A tester agent takes over tests/ from spec 02.
 
 ## Acceptance criteria
-- [ ] AC1: every page in site-map.md except /admin opens with a placeholder heading
-- [ ] AC2: the menu has the six agreed links, in order, and marks the current page
-- [ ] AC3: the menu opens, closes and works using only a keyboard
-- [ ] AC4: nothing overflows sideways at 375px, 768px and 1440px wide
-- [ ] AC5: an unknown address shows the 404 page
-- [ ] AC6: GitHub Actions runs lint, typecheck, tests and build on each pull request
-- [ ] AC7: a failing test makes the pull request check fail (prove it once)
+- [x] AC1: every page in site-map.md except /admin opens with a placeholder heading
+- [x] AC2: the menu has the six agreed links, in order, and marks the current page
+- [x] AC3: the menu opens, closes and works using only a keyboard
+- [x] AC4: nothing overflows sideways at 375px, 768px and 1440px wide
+- [x] AC5: an unknown address shows the 404 page
+- [x] AC6: GitHub Actions runs lint, typecheck, tests and build on each pull request
+- [x] AC7: a failing test makes the pull request check fail (prove it once)
 
 ## Decisions
 - Fonts: Outfit (Home), Lora (Content and About), Inter (Contact and everything else)
