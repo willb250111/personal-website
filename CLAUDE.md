@@ -4,9 +4,9 @@
 Dynamic portfolio site for William Brown: projects, reviews, custom CVs and an AI chat.
 
 ## Stack
-- Installed: Next.js App Router, TypeScript, Tailwind, Vitest, Playwright
-- Planned: Postgres, Drizzle and Zod (spec 02),
-  Better Auth (spec 06), Claude API (spec 08)
+- Installed: Next.js App Router, TypeScript, Tailwind, Vitest, Playwright,
+  Postgres, Drizzle and Zod
+- Planned: Better Auth (spec 06), Claude API (spec 08)
 - Hosting: Vercel
 
 Move a tool to Installed once it is added. Don't install one before its spec.
@@ -19,6 +19,9 @@ Move a tool to Installed once it is added. Don't install one before its spec.
 - Unit tests: npm test
 - Unit tests, watch mode: npm run test:watch
 - E2E tests (builds first): npm run test:e2e
+- Local database: npm run db:up (Docker), then npm run db:migrate and npm run db:seed
+- New migration after a schema change: npm run db:generate
+- Local env: copy .env.example to .env.local
 
 ## Where things are
 - docs/site-map.md: pages, menu and build order
