@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content carousel prototype</title>
+<!--
+  Prototype for /content (docs/design/content.md). Open this file in a browser.
+  Press "Tune" (bottom left) to adjust the TUNE values, then "Copy values" and
+  send them over: they go back into docs/design/content.md before the port.
+  Projects are the fictional seed projects. Covers and the tray are drawn with CSS
+  until the real images exist. Roles and names follow the doc's test contract.
+-->
+<style>
+  :root {
+    --bg-top:#f1e6d0; --bg-bottom:#a9ae97; --ink:#2f3326; --green:#4a6240;
+    --frame:#eee6d8; --glow:#7dff6a; --card:#efe7d6;
+    --serif:Lora,Georgia,"Times New Roman",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    --turn-ms:700ms; --turn-ease:cubic-bezier(.34,1.3,.64,1); --glow-ms:300ms; --card-ms:350ms;
+    --card-ease:cubic-bezier(.16,1,.3,1); --hover-lift:14px; --card-angle:-9deg;
+    --perspective:1400px; --tilt:-24deg; --tray-x:39%; --tray-y:57%;
+    --tray-px:600px; --radius:250px; --slide-w:110px; --blur:4px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100svh; color:var(--ink); font-family:var(--sans); overflow-x:hidden;
+    background:linear-gradient(170deg,var(--bg-top) 0%,#d9d3b9 55%,var(--bg-bottom) 100%); }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(115deg,rgb(255 250 235 / 0) 0 9vw,rgb(255 250 235 / .22) 9vw 15vw,rgb(255 250 235 / 0) 15vw 26vw); }
+  header.site { position:relative; z-index:5; display:flex; justify-content:space-between; padding:2.2rem 4% 1.2rem;
+    border-bottom:1px solid rgb(47 51 38 / .35); margin:0 4%; padding-inline:0; font-family:var(--serif); letter-spacing:.2em; }
+  main { position:relative; min-height:calc(100svh - 80px); }
+
+  .intro { position:absolute; left:4%; top:6%; z-index:4; max-width:24rem; }
+  .intro h1 { font-family:var(--serif); font-weight:400; font-size:clamp(2.6rem,4.6vw,4.6rem); line-height:1.05; }
+  .intro h1 .eyebrow { display:block; font-family:var(--sans); font-size:.9rem; letter-spacing:.3em; text-transform:uppercase; margin-bottom:.6rem; }
+  .intro p { font-family:var(--serif); font-style:italic; font-size:1.15rem; line-height:1.45; margin-top:.8rem; }
+
+  /* The carousel */
+  .carousel { position:absolute; inset:0; outline:none; }
+  .carousel:focus-visible .stage { outline:3px solid var(--green); outline-offset:12px; border-radius:50%; }
+  .stage { position:absolute; left:var(--tray-x); top:var(--tray-y); width:var(--tray-px); height:var(--tray-px);
+    transform:translate(-50%,-50%); perspective:var(--perspective); touch-action:pan-y; user-select:none; cursor:grab; }
+  .stage.dragging { cursor:grabbing; }
+  .tilt { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(var(--tilt)); }
+  [data-carousel-tray] { position:absolute; left:50%; top:50%; transform-style:preserve-3d;
+    transition:transform var(--turn-ms) var(--turn-ease); }
+  .stage.dragging [data-carousel-tray] { transition:none; }
+  /* Blur the faces, never .slide: a filter there would flatten the 3D. */
+  .stage.blurring .cover { filter:blur(var(--blur)); }
+  .slide .cover { transition:filter calc(var(--turn-ms) / 2) ease-out; }
+
+  /* Tray drawn in CSS: decorative, ignores clicks */
+  .disk { position:absolute; left:50%; top:50%; border-radius:50%; pointer-events:none; }
+  .disk.base { width:calc(var(--radius) * 2 + var(--slide-w) * .9); height:calc(var(--radius) * 2 + var(--slide-w) * .9);
+    transform:translate(-50%,-50%) translateY(calc(var(--slide-w) * .62)) rotateX(90deg);
+    background:radial-gradient(circle,#c9a85a 0 18%,#5a5232 19% 22%,#3c3d2c 23% 68%,transparent 69%),
+      repeating-conic-gradient(#2e3024 0 1.2deg,#575a44 1.2deg 2.4deg); box-shadow:0 0 0 6px #2b2d22; }
+  .disk.hub { width:calc(var(--radius) * .9); height:calc(var(--radius) * .9);
+    transform:translate(-50%,-50%) translateY(calc(var(--slide-w) * .1)) rotateX(90deg);
+    background:radial-gradient(circle,rgb(255 214 120 / .9),rgb(201 160 70 / .6) 45%,rgb(90 80 40 / .9) 70%,transparent 72%); }
+
+  .slide { position:absolute; left:0; top:0; width:var(--slide-w); aspect-ratio:1 / 1.08; margin-left:calc(var(--slide-w) / -2);
+    margin-top:calc(var(--slide-w) * -.54); transform-style:preserve-3d; cursor:pointer; }
+  .slide .frame { position:absolute; inset:0; border-radius:10%; background:var(--frame); padding:13%;
+    box-shadow:0 4px 10px rgb(0 0 0 / .25), inset 0 0 0 2px rgb(0 0 0 / .05); backface-visibility:hidden;
+    transition:transform 250ms ease-out, box-shadow var(--glow-ms) ease-out; }
+  /* Slides across the tray show their picture too, as in the mock-up. */
+  .slide .back { position:absolute; inset:0; border-radius:10%; background:#e2d9c8; padding:13%; transform:rotateY(180deg); backface-visibility:hidden;
+    box-shadow:0 4px 10px rgb(0 0 0 / .2); }
+  .slide .back .cover { filter:brightness(.8); }
+  .slide:hover .frame { transform:translateY(calc(var(--hover-lift) * -1)); }
+  .slide.lit .frame { background:#e9f5df; box-shadow:0 0 0 3px var(--glow),0 0 28px 6px rgb(125 255 106 / .7); }
+  .cover { width:100%; height:100%; border-radius:6%; display:grid; place-items:center; overflow:hidden;
+    background:radial-gradient(circle at 30% 30%,hsl(var(--hue) 45% 38%),hsl(var(--hue) 35% 14%));
+    color:rgb(255 255 255 / .85); font-family:var(--serif); font-size:calc(var(--slide-w) * .26); }
+
+  /* Flat mode: phones and reduced motion. One slide at a time, no turning. */
+  .flat [data-carousel-tray] { transform:none !important; transition:none; left:50%; top:46%; }
+  .flat .tilt { transform:none; }
+  .flat .disk { display:none; }
+  .flat .slide { transform:none !important; visibility:hidden; opacity:0; --slide-w:min(70vw,260px); }
+  .flat .slide.front { visibility:visible; opacity:1; transition:opacity var(--glow-ms) ease-out; }
+
+  .arrow { position:absolute; top:var(--tray-y); z-index:4; width:48px; height:48px; border-radius:50%; border:0;
+    background:var(--card); color:var(--ink); font-size:1.4rem; box-shadow:0 3px 10px rgb(0 0 0 / .18); cursor:pointer;
+    transform:translate(-50%,-50%); }
+  .arrow.prev { left:calc(var(--tray-x) - var(--tray-px) / 2 - 20px); }
+  .arrow.next { left:calc(var(--tray-x) + var(--tray-px) / 2 + 20px); }
+  .arrow:focus-visible, .years button:focus-visible, .card a:focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+
+  /* Detail card, with two blank cards behind */
+  .card-wrap { position:absolute; right:6%; top:6%; width:28%; z-index:4; perspective:1200px; }
+  .card { position:relative; transform:rotateY(var(--card-angle)); transform-origin:right center; }
+  .card::before, .card::after { content:""; position:absolute; inset:0; border-radius:18px; background:#e4dac6;
+    box-shadow:0 6px 18px rgb(0 0 0 / .12); }
+  .card::before { transform:translate(14px,14px); } .card::after { transform:translate(7px,7px); }
+  .card-body { position:relative; z-index:1; border-radius:18px; background:var(--card); padding:1.8rem;
+    box-shadow:0 10px 30px rgb(0 0 0 / .18); }
+  .card-body.out { opacity:0; transform:translateX(24px); transition:opacity calc(var(--card-ms) / 2) ease-in, transform calc(var(--card-ms) / 2) ease-in; }
+  .card-body.in { animation:deal var(--card-ms) var(--card-ease); }
+  @keyframes deal { from { opacity:0; transform:translateY(18px); } }
+  .card .count { text-align:right; font-size:.8rem; letter-spacing:.25em; text-transform:uppercase; }
+  .card .head { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; margin-top:1rem; }
+  .card h2 { font-family:var(--serif); font-weight:500; font-size:clamp(1.5rem,2.2vw,2.2rem); line-height:1.1; }
+  .card .year { font-family:var(--serif); font-size:1.5rem; color:var(--green); }
+  .card .summary { margin-top:.9rem; line-height:1.45; }
+  .card .tags { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; list-style:none; }
+  .card .tags li { background:#ddd6c3; border-radius:999px; padding:.3rem .8rem; font-size:.85rem; }
+  .card .cover { margin-top:1.2rem; aspect-ratio:4 / 3; height:auto; border-radius:12px; font-size:3rem; }
+  .card .actions { display:flex; gap:1.4rem; align-items:center; margin-top:1.4rem; }
+  .card .view { background:var(--green); color:#fff; text-decoration:none; padding:.75rem 1.4rem; border-radius:999px; }
+  .card .gh { color:var(--ink); }
+
+  .years { position:absolute; left:4%; right:4%; bottom:7%; z-index:4; display:flex; align-items:center; gap:2rem; }
+  .years .label { font-size:.8rem; letter-spacing:.3em; text-transform:uppercase; white-space:nowrap; }
+  .years ol { flex:1; display:flex; justify-content:space-around; list-style:none; border-top:1px solid rgb(47 51 38 / .4); }
+  .years button { margin-top:-.55rem; background:none; border:0; font:inherit; color:var(--ink); cursor:pointer; display:grid; justify-items:center; gap:.4rem; }
+  .years button::before { content:""; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--ink); background:var(--bg-top); }
+  .years button[aria-current="true"] span { background:var(--green); color:#fff; border-radius:999px; padding:.15rem .7rem; }
+  .years button[aria-current="true"]::before { background:var(--green); border-color:var(--green); box-shadow:0 0 0 4px rgb(74 98 64 / .3); }
+
+  .empty { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-family:var(--serif); font-size:1.5rem; }
+  [hidden] { display:none !important; }
+
+  @media (max-width:767px) {
+    .intro { position:static; padding:1.5rem 6% 0; }
+    .carousel { position:relative; inset:auto; padding-bottom:2rem; }
+    .stage { position:relative; left:auto; top:auto; transform:none; width:100%; height:340px; }
+    .arrow { top:170px; } .arrow.prev { left:28px; } .arrow.next { left:calc(100% - 28px); }
+    .card-wrap { position:relative; right:auto; top:auto; width:auto; margin:0 6%; }
+    .card { transform:none; }
+    .years { position:relative; left:auto; right:auto; bottom:auto; margin:2rem 6%; }
+    .years .label { display:none; }
+  }
+
+  /* Tune panel: prototype only */
+  #tune-toggle { position:fixed; left:12px; bottom:12px; z-index:20; font:600 .85rem var(--sans); padding:.5rem .9rem;
+    border-radius:8px; border:0; background:#222; color:#fff; cursor:pointer; }
+  #tune { position:fixed; left:12px; bottom:56px; z-index:20; width:300px; max-height:75svh; overflow:auto; background:#1f211b;
+    color:#eee; border-radius:10px; padding:1rem; font-size:.8rem; box-shadow:0 10px 30px rgb(0 0 0 / .4); }
+  #tune label { display:grid; grid-template-columns:1fr auto; gap:.2rem .5rem; margin-bottom:.6rem; }
+  #tune input[type=range] { grid-column:1 / -1; width:100%; }
+  #tune textarea { width:100%; height:8rem; margin-top:.5rem; font:11px ui-monospace,monospace; }
+  #tune button { margin-top:.5rem; padding:.4rem .7rem; cursor:pointer; }
+</style>
+</head>
+<body>
+<header class="site"><span>WILLIAM BROWN</span><span>(site menu)</span></header>
+<main>
+  <div class="intro">
+    <h1><span class="eyebrow">Content</span>Projects</h1>
+    <p>A collection of my work across AI, algorithms, systems and product development.</p>
+  </div>
+
+  <section class="carousel" aria-roledescription="carousel" aria-label="Projects" tabindex="0">
+    <div class="stage">
+      <div class="tilt">
+        <div class="disk base"></div>
+        <div class="disk hub"></div>
+        <div data-carousel-tray></div>
+      </div>
+    </div>
+    <button class="arrow prev" type="button" aria-label="Previous project">&#8249;</button>
+    <button class="arrow next" type="button" aria-label="Next project">&#8250;</button>
+    <p class="empty" hidden>Projects are on their way.</p>
+
+    <div class="card-wrap">
+      <article class="card" aria-label="Selected project">
+        <div class="card-body">
+          <p class="count">Project <span aria-live="polite"></span></p>
+          <div class="head"><h2></h2><span class="year"></span></div>
+          <p class="summary"></p>
+          <ul class="tags"></ul>
+          <div class="cover" aria-hidden="true"></div>
+          <div class="actions"><a class="view" href="#">View Project &rarr;</a><a class="gh" href="#">GitHub</a></div>
+        </div>
+      </article>
+    </div>
+
+    <nav class="years" aria-label="Years"><span class="label">Project timeline</span><ol></ol></nav>
+  </section>
+</main>
+
+<button id="tune-toggle" type="button" aria-expanded="false" aria-controls="tune">Tune</button>
+<div id="tune" hidden></div>
+
+<script>
+// Fictional seed projects (src/db/seed-data.ts), published only, in sortOrder.
+const ALL_PROJECTS = [
+  {slug:"paper-boat-router",title:"Paper Boat Router",year:2023,summary:"Routes paper boats along invented canals.",tags:["algorithms"],github:"https://github.com/example/paper-boat-router"},
+  {slug:"puzzle-box-timer",title:"Puzzle Box Timer",year:2025,summary:"Times attempts at imaginary puzzle boxes.",tags:["product"],github:"https://github.com/example/puzzle-box-timer"},
+  {slug:"lantern-maze-solver",title:"Lantern Maze Solver",year:2022,summary:"Finds a way out of randomly drawn mazes.",tags:["algorithms"],github:"https://github.com/example/lantern-maze-solver"},
+  {slug:"snail-race-simulator",title:"Snail Race Simulator",year:2026,summary:"Runs slow and entirely fictional races.",tags:["systems"],github:null},
+  {slug:"cloud-shape-journal",title:"Cloud Shape Journal",year:2024,summary:"A diary for clouds that look like things.",tags:["product"],github:"https://github.com/example/cloud-shape-journal"},
+  {slug:"tide-table-planner",title:"Tide Table Planner",year:2022,summary:"Plans imaginary beach walks around made-up tides.",tags:["planning"],github:"https://github.com/example/tide-table-planner"},
+  {slug:"origami-step-viewer",title:"Origami Step Viewer",year:2026,summary:"Steps through folds for invented paper animals.",tags:["product"],github:"https://github.com/example/origami-step-viewer"},
+  {slug:"button-sorter",title:"Button Sorter",year:2023,summary:"Sorts drawings of buttons by shape and colour.",tags:["AI"],github:"https://github.com/example/button-sorter"},
+  {slug:"kite-wind-gauge",title:"Kite Wind Gauge",year:2024,summary:"Says whether a pretend day suits kite flying.",tags:["data"],github:"https://github.com/example/kite-wind-gauge"},
+  {slug:"story-dice-engine",title:"Story Dice Engine",year:2025,summary:"Rolls prompts for very short invented stories.",tags:["AI","product"],github:"https://github.com/example/story-dice-engine"},
+  {slug:"teapot-queue",title:"Teapot Queue",year:2022,summary:"Decides whose turn it is to make pretend tea.",tags:["systems"],github:null},
+  {slug:"star-atlas-doodler",title:"Star Atlas Doodler",year:2026,summary:"Draws constellations for a sky that is not ours.",tags:["algorithms"],github:"https://github.com/example/star-atlas-doodler"},
+  {slug:"clockwork-pantry",title:"Clockwork Pantry",year:2024,summary:"Tracks the shelves of a make-believe pantry.",tags:["systems"],github:null},
+  {slug:"moss-garden-monitor",title:"Moss Garden Monitor",year:2023,summary:"Watches over a garden that does not exist.",tags:["systems","data"],github:"https://github.com/example/moss-garden-monitor"},
+];
+
+// TUNE values. "css" ones become CSS variables; the rest are read by the script.
+const TUNE = [
+  {key:"trayWidth", label:"Tray width (% of screen)", min:25, max:70, step:1, value:47},
+  {key:"trayX", label:"Tray centre across (%)", min:20, max:60, step:1, value:39, css:"--tray-x", unit:"%"},
+  {key:"trayY", label:"Tray centre down (%)", min:30, max:75, step:1, value:57, css:"--tray-y", unit:"%"},
+  {key:"radiusPct", label:"Ring radius (% of tray)", min:20, max:50, step:1, value:40},
+  {key:"slidePct", label:"Slide width (% of tray)", min:10, max:30, step:1, value:15},
+  {key:"perspective", label:"Perspective (px)", min:500, max:3000, step:50, value:1400, css:"--perspective", unit:"px"},
+  {key:"tilt", label:"Tilt (deg)", min:-60, max:0, step:1, value:-24, css:"--tilt", unit:"deg"},
+  {key:"turnMs", label:"Turn duration (ms)", min:200, max:1500, step:10, value:700, css:"--turn-ms", unit:"ms"},
+  {key:"overshoot", label:"Turn overshoot (easing y1)", min:1, max:1.8, step:.02, value:1.3},
+  {key:"blurPx", label:"Motion blur, 3+ slides (px)", min:0, max:10, step:.5, value:4, css:"--blur", unit:"px"},
+  {key:"glowMs", label:"Front glow (ms)", min:0, max:800, step:10, value:300, css:"--glow-ms", unit:"ms"},
+  {key:"cardMs", label:"Card change (ms)", min:100, max:900, step:10, value:350, css:"--card-ms", unit:"ms"},
+  {key:"cardAngle", label:"Card turn (deg)", min:-25, max:0, step:1, value:-9, css:"--card-angle", unit:"deg"},
+  {key:"hoverLift", label:"Hover lift (px)", min:0, max:30, step:1, value:14, css:"--hover-lift", unit:"px"},
+  {key:"dragDegPerPx", label:"Drag (deg per px)", min:.1, max:1, step:.05, value:.35},
+  {key:"swipePx", label:"Swipe distance (px)", min:20, max:150, step:5, value:60},
+  {key:"count", label:"Projects shown (test states)", min:0, max:ALL_PROJECTS.length, step:1, value:ALL_PROJECTS.length},
+];
+const STORE_KEY = "content-prototype-tune";
+const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+const tune = Object.fromEntries(TUNE.map(({key, value}) => [key, saved[key] ?? value]));
+const BLUR_FROM_STEPS = 3;
+const CLICK_SLOP_PX = 5;
+
+const root = document.documentElement;
+const carousel = document.querySelector(".carousel");
+const stage = carousel.querySelector(".stage");
+const tray = carousel.querySelector("[data-carousel-tray]");
+const cardBody = carousel.querySelector(".card-body");
+const arrows = carousel.querySelectorAll(".arrow");
+const yearList = carousel.querySelector(".years ol");
+const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
+const phoneQuery = matchMedia("(max-width: 767px)");
+
+let projects = [];
+let index = 0;
+let trayAngle = 0;
+let timers = [];
+let forceReduced = false;
+
+const step = () => 360 / Math.max(projects.length, 1);
+const isFlat = () => forceReduced || reducedQuery.matches || phoneQuery.matches;
+const pad = (n) => String(n).padStart(2, "0");
+const wrap = (i) => ((i % projects.length) + projects.length) % projects.length;
+
+function applyTune() {
+  for (const t of TUNE) if (t.css) root.style.setProperty(t.css, tune[t.key] + t.unit);
+  root.style.setProperty("--turn-ease", `cubic-bezier(.34,${tune.overshoot},.64,1)`);
+  const trayPx = innerWidth * tune.trayWidth / 100;
+  root.style.setProperty("--tray-px", trayPx + "px");
+  root.style.setProperty("--radius", trayPx * tune.radiusPct / 100 + "px");
+  root.style.setProperty("--slide-w", trayPx * tune.slidePct / 100 + "px");
+  placeSlides();
+}
+
+function build() {
+  projects = ALL_PROJECTS.slice(0, tune.count);
+  const params = new URLSearchParams(location.search);
+  const start = projects.findIndex((p) => p.slug === params.get("project"));
+  index = Math.max(start, 0);
+  trayAngle = -index * step();
+  tray.replaceChildren(...projects.map((p, i) => {
+    const slide = document.createElement("div");
+    slide.className = "slide";
+    slide.setAttribute("role", "group");
+    slide.setAttribute("aria-roledescription", "slide");
+    slide.setAttribute("aria-label", p.title);
+    slide.innerHTML = `<div class="frame"><div class="cover" style="--hue:${(i * 47) % 360}">${p.title[0]}</div></div><div class="back"><div class="cover" style="--hue:${(i * 47) % 360}">${p.title[0]}</div></div>`;
+    slide.addEventListener("click", () => { if (!suppressClick) goTo(i); });
+    return slide;
+  }));
+  const years = [...new Set(projects.map((p) => p.year))].sort((a, b) => a - b);
+  yearList.replaceChildren(...years.map((year) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button type="button"><span>${year}</span></button>`;
+    li.firstChild.addEventListener("click", () => goTo(projects.findIndex((p) => p.year === year)));
+    return li;
+  }));
+  const empty = projects.length === 0;
+  carousel.querySelector(".empty").hidden = !empty;
+  for (const el of [stage, carousel.querySelector(".card-wrap"), carousel.querySelector(".years")]) el.hidden = empty;
+  arrows.forEach((a) => (a.hidden = projects.length < 2));
+  if (!empty) { applyTune(); render(true); }
+}
+
+function placeSlides() {
+  carousel.classList.toggle("flat", isFlat());
+  tray.querySelectorAll(".slide").forEach((slide, i) => {
+    slide.style.transform = `rotateY(${i * step()}deg) translateZ(var(--radius))`;
+  });
+  tray.style.transform = `rotateY(${trayAngle}deg)`;
+}
+
+function render(first) {
+  const p = projects[index];
+  tray.querySelectorAll(".slide").forEach((s, i) => {
+    s.classList.toggle("front", i === index);
+    if (i === index) s.setAttribute("aria-current", "true"); else s.removeAttribute("aria-current");
+  });
+  yearList.querySelectorAll("button").forEach((b) => {
+    if (Number(b.textContent) === p.year) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+  });
+  carousel.querySelector("[aria-live]").textContent = `${pad(index + 1)} / ${pad(projects.length)}`;
+  history.replaceState(null, "", `?project=${p.slug}`);
+  if (first) { fillCard(p); lightFront(); return; }
+  dealCard(p);
+}
+
+function fillCard(p) {
+  cardBody.querySelector("h2").textContent = p.title;
+  cardBody.querySelector(".year").textContent = p.year;
+  cardBody.querySelector(".summary").textContent = p.summary;
+  cardBody.querySelector(".tags").replaceChildren(...p.tags.map((t) => Object.assign(document.createElement("li"), {textContent:t})));
+  const cover = cardBody.querySelector(".cover");
+  cover.textContent = p.title[0];
+  cover.style.setProperty("--hue", (projects.indexOf(p) * 47) % 360);
+  cardBody.querySelector(".view").href = `/content/${p.slug}`;
+  const gh = cardBody.querySelector(".gh");
+  gh.hidden = !p.github;
+  if (p.github) gh.href = p.github;
+}
+
+function lightFront() {
+  tray.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("lit", i === index));
+}
+
+// The card swaps halfway through the turn; a new turn cancels the old timers.
+function dealCard(p) {
+  timers.forEach(clearTimeout);
+  const turn = isFlat() ? 0 : tune.turnMs;
+  tray.querySelectorAll(".slide.lit").forEach((s) => s.classList.remove("lit"));
+  cardBody.classList.remove("in");
+  timers = [
+    setTimeout(() => cardBody.classList.add("out"), Math.max(0, turn / 2 - tune.cardMs / 2)),
+    setTimeout(() => { fillCard(p); cardBody.classList.remove("out"); void cardBody.offsetWidth; cardBody.classList.add("in"); }, turn / 2),
+    setTimeout(lightFront, turn * .85),
+    setTimeout(() => stage.classList.remove("blurring"), turn / 2),
+  ];
+}
+
+function goTo(target) {
+  if (projects.length === 0 || target < 0) return;
+  const n = projects.length;
+  let delta = wrap(target) - index;
+  if (delta > n / 2) delta -= n;
+  if (delta < -n / 2) delta += n;
+  turnBy(delta, trayAngle);
+}
+
+function turnBy(delta, fromAngle) {
+  if (delta === 0) { tray.style.transform = `rotateY(${trayAngle}deg)`; return; }
+  index = wrap(index + delta);
+  trayAngle = fromAngle - delta * step();
+  stage.classList.toggle("blurring", !isFlat() && Math.abs(delta) >= BLUR_FROM_STEPS && tune.blurPx > 0);
+  tray.style.transform = `rotateY(${trayAngle}deg)`;
+  render(false);
+}
+
+arrows[0].addEventListener("click", () => goTo(index - 1));
+arrows[1].addEventListener("click", () => goTo(index + 1));
+carousel.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); goTo(index + 1); }
+});
+
+// Drag the tray (or swipe on phones). Left selects the next project.
+let drag = null;
+let suppressClick = false;
+stage.addEventListener("pointerdown", (e) => {
+  if (projects.length < 2) return;
+  drag = {x:e.clientX, angle:trayAngle, id:e.pointerId};
+  suppressClick = false;
+});
+addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > CLICK_SLOP_PX && !stage.classList.contains("dragging")) {
+    stage.classList.add("dragging");
+    stage.setPointerCapture(e.pointerId);
+  }
+  if (!isFlat() && stage.classList.contains("dragging")) {
+    tray.style.transform = `rotateY(${drag.angle + dx * tune.dragDegPerPx}deg)`;
+  }
+});
+addEventListener("pointerup", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  const wasDragging = stage.classList.contains("dragging");
+  stage.classList.remove("dragging");
+  const from = drag.angle;
+  drag = null;
+  if (!wasDragging) return;
+  suppressClick = true;
+  setTimeout(() => (suppressClick = false), 0);
+  let delta = isFlat() ? 0 : Math.round((-dx * tune.dragDegPerPx) / step());
+  if (delta === 0 && Math.abs(dx) >= tune.swipePx) delta = dx < 0 ? 1 : -1;
+  turnBy(delta, from);
+});
+
+// Tune panel
+const panel = document.getElementById("tune");
+const toggle = document.getElementById("tune-toggle");
+toggle.addEventListener("click", () => {
+  panel.hidden = !panel.hidden;
+  toggle.setAttribute("aria-expanded", String(!panel.hidden));
+});
+panel.innerHTML = TUNE.map((t) => `<label>${t.label}<output id="o-${t.key}">${tune[t.key]}</output>
+  <input type="range" data-key="${t.key}" min="${t.min}" max="${t.max}" step="${t.step}" value="${tune[t.key]}"></label>`).join("")
+  + `<label><span>Simulate reduced motion</span><input type="checkbox" id="reduced"></label>
+  <button type="button" id="copy">Copy values</button> <button type="button" id="reset">Reset</button>
+  <textarea id="values" readonly aria-label="Tuned values"></textarea>`;
+panel.addEventListener("input", (e) => {
+  const key = e.target.dataset.key;
+  if (key) {
+    tune[key] = Number(e.target.value);
+    document.getElementById("o-" + key).textContent = tune[key];
+    localStorage.setItem(STORE_KEY, JSON.stringify(tune));
+    if (key === "count") build(); else applyTune();
+  }
+  if (e.target.id === "reduced") { forceReduced = e.target.checked; placeSlides(); }
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = JSON.stringify(tune, null, 2);
+  document.getElementById("values").value = text;
+  try { await navigator.clipboard.writeText(text); } catch { /* the textarea still shows the values */ }
+});
+document.getElementById("reset").addEventListener("click", () => { localStorage.removeItem(STORE_KEY); location.search = ""; });
+
+addEventListener("resize", applyTune);
+reducedQuery.addEventListener("change", placeSlides);
+phoneQuery.addEventListener("change", placeSlides);
+build();
+</script>
+</body>
+</html>
