@@ -51,8 +51,18 @@ Hidden or unknown slug: 404.
 - Tests use a Postgres service container in CI and a Docker container locally,
   filled from fictional seed projects. No real project text goes in the repo.
 - Images: plain placeholders until the tray images and project covers exist.
-- Bad data: a published project that fails validation (for example blank alt text) is left out
-  of the list and logged on the server; the rest still show. Its own page is a 404.
+- Bad data (changed 2 January 2027 at William's request): a published project with faulty data
+  still shows, in the carousel and on its own page, with whatever is usable. Faulty parts are
+  repaired or dropped, never shown broken, and each repair is logged on the server:
+  - blank title: made from the slug ("paper-boat-router" becomes "Paper Boat Router")
+  - blank summary, problem, solution or lessons: "Details coming soon."
+  - blank tags or tech entries: dropped
+  - cover image without alt text: the plain placeholder cover is shown instead
+  - media without a source or alt text: dropped
+  - an image path that isn't a site path starting with "/" (cover or media): treated as missing
+  - GitHub link that isn't https: no GitHub link
+  Nothing is made up about what a project does. Only a project whose slug can't be used in an
+  address is left out.
 
 ## Open questions
 - Is the chest X-ray project separate from the osteoarthritis X-ray project?

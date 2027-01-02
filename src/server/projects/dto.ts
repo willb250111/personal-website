@@ -12,9 +12,12 @@ const githubUrlSchema = z
   .transform((url) => (url?.trim() ? url : null))
   .pipe(z.url({ protocol: /^https$/ }).nullable());
 
+// A path on this site: one leading "/" (not "//") and no backslash. next/image throws on others.
+const sitePathSchema = z.string().regex(/^\/(?!\/)[^\\]*$/, "must be a site path");
+
 const mediaItemSchema = z.object({
   kind: z.enum(["image", "video"]),
-  src: requiredText,
+  src: sitePathSchema,
   alt: requiredText,
   caption: z.string().optional(),
 });
@@ -26,7 +29,7 @@ const summaryFields = z.object({
   summary: requiredText,
   tags: z.array(requiredText),
   techUsed: z.array(requiredText),
-  coverImage: requiredText.nullable(),
+  coverImage: sitePathSchema.nullable(),
   coverAlt: z.string().nullable(),
   githubUrl: githubUrlSchema,
   isGroupWork: z.boolean(),
@@ -77,26 +80,102 @@ export function toProjectDetail(row: Project): ProjectDetail {
   return parseRow(projectDetailSchema, row);
 }
 
-// Reports a row that cannot be converted, so one bad project never hides the others.
-function convertOrReport<Output>(
-  convert: () => Output,
-  report: (error: Error) => void,
+const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const SLUG_MAX_LENGTH = 100;
+
+// A slug that can be used in a project page address.
+export const slugSchema = z.string().max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN);
+
+const MISSING_TEXT = "Details coming soon.";
+
+function titleFromSlug(slug: string): string {
+  return slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function textOr(value: string, fallback: string): string {
+  return requiredText.safeParse(value).success ? value : fallback;
+}
+
+// Returns the same array when nothing is dropped, so an unchanged field is not reported.
+function keepValid<Item>(items: Item[], schema: z.ZodType): Item[] {
+  const kept = items.filter((item) => schema.safeParse(item).success);
+  return kept.length === items.length ? items : kept;
+}
+
+// Builds a repaired copy of the row and names the fields that changed.
+function repairRow(row: Project): { repaired: Project; fields: string[] } {
+  const hasCover =
+    sitePathSchema.safeParse(row.coverImage).success && requiredText.safeParse(row.coverAlt).success;
+
+  const fixes = {
+    title: textOr(row.title, titleFromSlug(row.slug)),
+    summary: textOr(row.summary, MISSING_TEXT),
+    problem: textOr(row.problem, MISSING_TEXT),
+    solution: textOr(row.solution, MISSING_TEXT),
+    lessons: textOr(row.lessons, MISSING_TEXT),
+    tags: keepValid(row.tags, requiredText),
+    techUsed: keepValid(row.techUsed, requiredText),
+    coverImage: hasCover ? row.coverImage : null,
+    // Without an image the alt text is never shown, so it is only cleared along with one.
+    coverAlt: hasCover || row.coverImage === null ? row.coverAlt : null,
+    media: Array.isArray(row.media) ? keepValid(row.media, mediaItemSchema) : [],
+    githubUrl: githubUrlSchema.safeParse(row.githubUrl).success ? row.githubUrl : null,
+  } satisfies Partial<Project>;
+
+  const fields = Object.entries(fixes)
+    .filter(([field, value]) => value !== row[field as keyof typeof fixes])
+    .map(([field]) => field);
+
+  return { repaired: { ...row, ...fixes }, fields };
+}
+
+type Report = (message: string) => void;
+
+// Messages name the slug and fields only, so row contents never reach the logs.
+function repairAndConvert<Output>(
+  row: Project,
+  convert: (repaired: Project) => Output,
+  report: Report,
+  reportLeftOut: Report,
 ): Output | null {
+  if (!slugSchema.safeParse(row.slug).success) {
+    reportLeftOut(`Unusable slug ${JSON.stringify(row.slug)}.`);
+    return null;
+  }
+
+  const { repaired, fields } = repairRow(row);
+
+  // A fault that cannot be repaired leaves out this project only, never the others.
   try {
-    return convert();
+    const output = convert(repaired);
+    if (fields.length > 0) {
+      report(`"${row.slug}": ${fields.join(", ")}.`);
+    }
+    return output;
   } catch (error) {
-    report(error instanceof Error ? error : new Error("Project conversion failed."));
+    reportLeftOut(error instanceof Error ? error.message : `Could not convert "${row.slug}".`);
     return null;
   }
 }
 
-export function validSummaries(rows: Project[], report: (error: Error) => void): ProjectSummary[] {
+export function validSummaries(
+  rows: Project[],
+  report: Report,
+  reportLeftOut: Report = report,
+): ProjectSummary[] {
   return rows.flatMap((row) => {
-    const summary = convertOrReport(() => toProjectSummary(row), report);
+    const summary = repairAndConvert(row, toProjectSummary, report, reportLeftOut);
     return summary ? [summary] : [];
   });
 }
 
-export function validDetail(row: Project, report: (error: Error) => void): ProjectDetail | null {
-  return convertOrReport(() => toProjectDetail(row), report);
+export function validDetail(
+  row: Project,
+  report: Report,
+  reportLeftOut: Report = report,
+): ProjectDetail | null {
+  return repairAndConvert(row, toProjectDetail, report, reportLeftOut);
 }
