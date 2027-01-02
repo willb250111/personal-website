@@ -76,3 +76,27 @@ export function toProjectSummary(row: Project): ProjectSummary {
 export function toProjectDetail(row: Project): ProjectDetail {
   return parseRow(projectDetailSchema, row);
 }
+
+// Reports a row that cannot be converted, so one bad project never hides the others.
+function convertOrReport<Output>(
+  convert: () => Output,
+  report: (error: Error) => void,
+): Output | null {
+  try {
+    return convert();
+  } catch (error) {
+    report(error instanceof Error ? error : new Error("Project conversion failed."));
+    return null;
+  }
+}
+
+export function validSummaries(rows: Project[], report: (error: Error) => void): ProjectSummary[] {
+  return rows.flatMap((row) => {
+    const summary = convertOrReport(() => toProjectSummary(row), report);
+    return summary ? [summary] : [];
+  });
+}
+
+export function validDetail(row: Project, report: (error: Error) => void): ProjectDetail | null {
+  return convertOrReport(() => toProjectDetail(row), report);
+}
